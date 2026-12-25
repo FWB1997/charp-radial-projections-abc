@@ -1,0 +1,24 @@
+# Lean 4 build artifacts and local package junctions
+lean/.lake/
+.lake/
+
+# LaTeX build intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / Editor scratch
+.DS_Store
+Thumbs.db
+*.tmp

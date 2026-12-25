@@ -1,0 +1,25 @@
+{
+  "title": "Projective Radial Projection Dichotomies (PGL_3(K) * P^2(F) vs. Lines) and Subcritical (beta + gamma <= 1) ABC Sum-Product Theorems over F_q((t))",
+  "description": "Research manuscript (pure-ASCII AMS-LaTeX, 1,271 lines), companion Lean 4.36.0 formalization (9,718 lines across 6 modules, zero sorry, zero warnings, 52 flagship declarations audited via #print axioms strictly within {propext, Classical.choice, Quot.sound}), and deterministic dual-litmus Python verification suite (C1-C10, stdlib only, zero random seeds) studying positive-characteristic projective radial projection dichotomies (lines vs. projective subfield planes g * P^2(F) vs. intermediate truncated R_d-modules M_a x M_b) and asymmetric subcritical (beta + gamma <= 1) ABC sum-product theorems over F_q((t)). Authored by FWB1997 with transparent AI collaboration by Gemini 4 Neon under human direction and audit.",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "FWB1997",
+      "orcid": "0009-0007-9713-4257"
+    }
+  ],
+  "keywords": [
+    "positive characteristic",
+    "local fields",
+    "radial projections",
+    "projective subfield planes",
+    "ABC sum-product theorem",
+    "entropic PFR",
+    "Dyson-Mann theorem",
+    "Kneser theorem",
+    "Lean 4",
+    "formal verification"
+  ]
+}
