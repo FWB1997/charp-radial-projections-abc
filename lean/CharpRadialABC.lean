@@ -42,7 +42,7 @@ on standard foundational axioms `{propext, Classical.choice, Quot.sound}` with z
 #print axioms CharpRadialABC.VietaRadialBridge.cantor_parabola_proj_tree_avoidance
 #print axioms CharpRadialABC.VietaRadialBridge.cantor_product_slice_proj_tree_avoidance
 
--- Module 3: SupercriticalAndObstructions.lean (Rem. 1.2, Prop. 1.6, Thm. 1.8(a))
+-- Module 3: SupercriticalAndObstructions.lean (Rem. 1.2, Prop. 1.6, Prop. 1.8)
 #print axioms CharpRadialABC.SupercriticalAndObstructions.abc_additive_energy_parseval
 #print axioms CharpRadialABC.SupercriticalAndObstructions.supercritical_abc_parseval_expansion
 #print axioms CharpRadialABC.SupercriticalAndObstructions.truncModule_abc_invariant
@@ -68,10 +68,12 @@ on standard foundational axioms `{propext, Classical.choice, Quot.sound}` with z
 #print axioms CharpRadialABC.SubcriticalABCEngines.bad_pair_sum_le_of_basis_rotation
 #print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_macro_toric_engine
 #print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_macro_toric_engine_of_basis_rotation
+#print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_macro_toric_engine_of_madiman
 #print axioms CharpRadialABC.SubcriticalABCEngines.dft2m_parseval
 #print axioms CharpRadialABC.SubcriticalABCEngines.dft2m_conv_real
 #print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_fourier_uniform_engine
 #print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_fourier_uniform_engine_of_basis_rotation
+#print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_fourier_uniform_engine_of_madiman
 #print axioms CharpRadialABC.SubcriticalABCEngines.nat_card_mulPullbackSubgroup_le
 #print axioms CharpRadialABC.SubcriticalABCEngines.exp_neg_entropy_le_sum_sq
 #print axioms CharpRadialABC.SubcriticalABCEngines.subcritical_abc_subspace_avoiding_engine

@@ -729,7 +729,7 @@ We check the three hypotheses of Graph BSG in $G$:
 \[
 |S_{E_x}| \le |\radproj_x(B_x)| < q^{(\beta/2 + c) m}.
 \]
-\item \emph{Bipartite density}: Each element of $E_x$ has at most $q^{2(m - m'' + s_0)} = q^{O(c/\kappa) m}$ preimages in $\widetilde{B}_x$, so $|E_x| \ge q^{-O(c/\kappa) m} |B| \ge K_0^{-1} |U'_x| |V'_x|$ with $K_0 = q^{O(c/\kappa) m}$, while $q^{(\beta/2 - O(c/\kappa)) m} \le |U'_x|, |V'_x| \le q^{(\beta/2 + c) m}$.
+\item \emph{Bipartite density}: Accounting for $g$'s $q^{O(r_1)}$-bi-Lipschitz distortion and $|w_2| \le w_{\max}$, each element of $E_x$ has at most $q^{2(m - m'' + w_{\max} + s_0) + O(r_1)} = q^{O(c/\kappa) m}$ preimages in $\widetilde{B}_x$, so $|E_x| \ge q^{-O(c/\kappa) m} |B| \ge K_0^{-1} |U'_x| |V'_x|$ with $K_0 = q^{O(c/\kappa) m}$, while $q^{(\beta/2 - O(c/\kappa)) m} \le |U'_x|, |V'_x| \le q^{(\beta/2 + c) m}$.
 \item \emph{Graph BSG + Pl\"unnecke--Ruzsa}: Apply Graph BSG (`CharpProjections.graph\_bsg\_dense\_sumset` from~\cite{CompProjections}) in the additive version of $G$ to $A_1 := (U'_x)^{-1}$, $B_1 := V'_x$, and graph $\{(u'^{-1}, v') : (u', v') \in E_x\}$ of density $\delta_E := K_0^{-1}$. This yields subsets $U''_x \subseteq U'_x$ and $V''_x \subseteq V'_x$ with
 \[
 |U''_x| \ge \tfrac{3}{16} \delta_E |U'_x|, \qquad |V''_x| \ge \tfrac{1}{4} \delta_E |V'_x|, \qquad |V''_x \cdot (U''_x)^{-1}| \le \frac{2^{14}}{\delta_E^5} \frac{|S_{E_x}|^3}{|U'_x| |V'_x|}.
@@ -819,7 +819,7 @@ and set $\eta := \frac{1}{4} \min\bigl(c_{\mathrm{box}},\, \varepsilon_{0,\mathr
 
 Assume for contradiction that there exists a subset $E \subseteq A$ with $\mu_A(E) > 0$ such that $\dimH(\radproj_x(B)) < \beta/2 + \eta$ for every $x \in E$. For each $x \in E$, cover $\radproj_x(B)$ by ultrametric balls $\{I_{x, k}\}$ in $\Pone(\OK)$ of radii $q^{-m_{x, k}}$ ($m_{x, k} \ge M$) satisfying $\sum_k q^{-(\beta/2 + \eta) m_{x, k}} \le 1$. Grouping balls by scale $m \ge M$ gives $\sum_{m \ge M} \mu_B(B_x^{(m)}) = 1$, where $B_x^{(m)} := B \cap \radproj_x^{-1}(\bigcup_{m_{x,k} = m} I_{x, k})$ satisfies $|\trunc_m(\radproj_x(B_x^{(m)}))| \le q^{(\beta/2 + \eta) m}$. By pigeonholing a scale $m \ge M$ against the convergent series $\sum_{m \ge M} m^{-2}$ and Fubini on $\mu_A \times \mu_B$, there exists a single arbitrarily large scale $m \ge \max(M, m_0)$ and a subset $E_m \subseteq E$ with $\mu_A(E_m) \ge c_0 m^{-2} \mu_A(E)$ such that $\mu_B(B_x^{(m)}) \ge c_0 m^{-2}$ for all $x \in E_m$.
 
-Decompose the scale-$m$ grid $\trunc_m(B) \subseteq R_m^2$ into $O(m)$ dyadic mass layers $B_j^{(m)} := \{z \in \trunc_m(B) : 2^{-j} < \mu_B(z + t^m \OK^2) \le 2^{-j+1}\}$. Pigeonholing a single layer $j$ across $\int_{E_m} \mu_B(B_x^{(m)}) \, d\mu_A(x) \ge c_0^2 m^{-4} \mu_A(E)$ yields a single discrete set $B^{(m)} := B_j^{(m)} \subseteq R_m^2$ and a subset $A_{\mathrm{bad}} \subseteq \trunc_m(A)$ with $|A_{\mathrm{bad}}| \ge c_1 m^{-5} |\trunc_m(A)| \ge q^{-c_{\mathrm{box}} m} |\trunc_m(A)|$ such that every $x \in A_{\mathrm{bad}}$ has a subset $B'_x \subseteq B^{(m)}$ with $|B'_x| \ge c_1 m^{-4} |B^{(m)}| \ge q^{-c_{\mathrm{box}} m} |B^{(m)}|$ and $|\radproj_x(B'_x)| \le q^{(\beta/2 + \eta) m}$. Because $\mu_B$ is $(\beta, \kappa_B)$-tube-Frostman and every point of $B^{(m)}$ carries comparable $\mu_B$-mass $\asymp 2^{-j}$, the set $B^{(m)}$ satisfies $|B^{(m)}| \ge c_2 m^{-2} q^{\beta m}$ and inherits $(\kappa_B, q^{\varepsilon_{0,\mathrm{box}} m})$-tube non-concentration. We now split at $\sigma_{\mathrm{high}}$:
+Excising the negligible low-mass grid points $z \in \trunc_m(B)$ with $\mu_B(z + t^m \OK^2) \le q^{-3m}$ (whose total $\mu_B$-mass is at most $|R_m^2| \cdot q^{-3m} = q^{-m} \ll c_0^2 m^{-4}$), decompose the remaining scale-$m$ grid $\trunc_m(B) \subseteq R_m^2$ into at most $\lceil 3 m \log_2 q \rceil = O(m)$ dyadic mass layers $B_j^{(m)} := \{z \in \trunc_m(B) : 2^{-j} < \mu_B(z + t^m \OK^2) \le 2^{-j+1}\}$. Pigeonholing a single layer $j$ across $\int_{E_m} \mu_B(B_x^{(m)}) \, d\mu_A(x) \ge c_0^2 m^{-4} \mu_A(E)$ yields a single discrete set $B^{(m)} := B_j^{(m)} \subseteq R_m^2$ and a subset $A_{\mathrm{bad}} \subseteq \trunc_m(A)$ with $|A_{\mathrm{bad}}| \ge c_1 m^{-5} |\trunc_m(A)| \ge q^{-c_{\mathrm{box}} m} |\trunc_m(A)|$ such that every $x \in A_{\mathrm{bad}}$ has a subset $B'_x \subseteq B^{(m)}$ with $|B'_x| \ge c_1 m^{-4} |B^{(m)}| \ge q^{-c_{\mathrm{box}} m} |B^{(m)}|$ and $|\radproj_x(B'_x)| \le q^{(\beta/2 + \eta) m}$. Because $\mu_B$ is $(\beta, \kappa_B)$-tube-Frostman and every point of $B^{(m)}$ carries comparable $\mu_B$-mass $\asymp 2^{-j}$, the set $B^{(m)}$ satisfies $|B^{(m)}| \ge c_2 m^{-2} q^{\beta m}$ and inherits $(\kappa_B, q^{\varepsilon_{0,\mathrm{box}} m})$-tube non-concentration. We now split at $\sigma_{\mathrm{high}}$:
 \begin{itemize}
 \item \emph{High-cardinality branch ($|B^{(m)}| \ge q^{\sigma_{\mathrm{high}} m}$)}: For any $x \in A_{\mathrm{bad}}$ ($1$-separated from $B^{(m)}$), every radial ray $\radproj_x^{-1}(e)$ in $R_m^2$ is a one-dimensional affine line of exact cardinality $q^m$. Hence
 \[
@@ -1122,7 +1122,7 @@ Thm.~\ref{thm:abc-main}(a) & Tier~1 & \texttt{LowerTriangularDigitEntropy.lean}:
 \hline
 Thm.~\ref{thm:abc-main}(b) & Tier~1 & \texttt{SubcriticalABCEngines.lean}: \texttt{prefix\_density\_global\_minimizer\_shift}, \texttt{functional\_continuous\_dyson\_mann} (wired to discrete Dyson--Mann \cite{CompSumProduct}). \\
 \hline
-Thm.~\ref{thm:abc-main}(c) & Tier~1 + 2 & Tier~1 (\texttt{SubcriticalABCEngines.lean}): \texttt{prime\_circle\_sumset\_bound}, \texttt{prime\_or\_one\_circle\_sumset\_bound}, \texttt{bad\_pair\_sum\_le\_of\_basis\_rotation}, \texttt{subcritical\_abc\_macro\_toric\_engine} \& \texttt{\_of\_basis\_rotation} (U1, with genuine Markov extraction from raw digit entropy and $i$-dependent $E_{\mathrm{omit}}$), \texttt{dft2m\_parseval}, \texttt{dft2m\_conv\_real}, \texttt{subcritical\_abc\_fourier\_uniform\_engine} \& \texttt{\_of\_basis\_rotation} (U2, with explicit $\varepsilon_F \ge 0$ Frostman perturbation), \texttt{subcritical\_abc\_subspace\_avoiding\_engine} \& \texttt{\_of\_madiman} (U3). Tier~2: Erd\H{o}s--Tur\'an/Weyl Diophantine discrepancy bound feeding (U1) and verification that $\trunc_m(1+t C_D)$ satisfies (U3). \\
+Thm.~\ref{thm:abc-main}(c) & Tier~1 + 2 & Tier~1 (\texttt{SubcriticalABCEngines.lean}): \texttt{prime\_circle\_sumset\_bound}, \texttt{prime\_or\_one\_circle\_sumset\_bound}, \texttt{bad\_pair\_sum\_le\_of\_basis\_rotation}, \texttt{subcritical\_abc\_macro\_toric\_engine}, \texttt{\_of\_basis\_rotation} \& \texttt{\_of\_madiman} (U1, end-to-end from \texttt{madiman\_greedy\_subgroup\_sum} with genuine Markov extraction, $i$-dependent $E_{\mathrm{omit}}$, and exact $(3/4)\Delta$ gap), \texttt{dft2m\_parseval}, \texttt{dft2m\_conv\_real}, \texttt{subcritical\_abc\_fourier\_uniform\_engine}, \texttt{\_of\_basis\_rotation} \& \texttt{\_of\_madiman} (U2, end-to-end from \texttt{madiman\_greedy\_subgroup\_sum} with explicit $\varepsilon_F$ Frostman perturbation), \texttt{subcritical\_abc\_subspace\_avoiding\_engine} \& \texttt{\_of\_madiman} (U3). Tier~2: Erd\H{o}s--Tur\'an/Weyl Diophantine discrepancy bound feeding (U1) and verification that $\trunc_m(1+t C_D)$ satisfies (U3). \\
 \hline
 Prop.~\ref{prop:switching} & Tier~1 & \texttt{SupercriticalAndObstructions.lean}: \texttt{multiscale\_r2\_r3\_switching\_expansion}, \texttt{nested\_r4\_r2\_trapped\_in\_r2}. \\
 \hline
@@ -1258,13 +1258,13 @@ By Theorem~\ref{thm:abc-main}(a), this reduces to a purely 1D additive-combinato
 \emph{Kaufman and Falconer estimates for radial projections and a continuum version of Beck's theorem}, Geom. Funct. Anal. \textbf{34} (2024), 164--201 (arXiv:2209.00348).
 
 \bibitem{RenShen2025} K.~Ren and J.~Shen,
-\emph{On the $p$-adic Furstenberg set problem}, arXiv:2511.01257 (2025).
+\emph{High-low method and $p$-adic Furstenberg set over the plane}, arXiv:2511.01257 (2025).
 
 \bibitem{RenWang2023} K.~Ren and H.~Wang,
 \emph{Furstenberg sets estimate in the plane}, arXiv:2308.08819 (2023).
 
 \bibitem{Shen2026} J.~Shen,
-\emph{Furstenberg sets and projection theorems over $\mathbb{Q}_p^2$}, arXiv:2607.12251 (2026).
+\emph{$p$-adic Sum-Product, Projections, and Furstenberg Sets}, arXiv:2607.12251 (2026).
 
 \end{thebibliography}
 

@@ -1234,7 +1234,8 @@ high-entropy coordinate set `I = {i < m | digitEntropy Y μ i ≥ (Δ / 4) * log
 prefix bound on cells, invokes `lower_triangular_digit_entropy_basis_rotation` (via
 `bad_pair_sum_le_of_basis_rotation`), executes genuine Markov pruning inside
 `subcritical_abc_macro_toric_engine` with exact `i`-dependent omitted set `i + E_omit`, and derives
-`False` whenever `log |H| ≤ (α + Δ / 8) * m * log |F|` and `Δ ≤ min 1 ((β - Δ / 4) + γ) - α`.
+`False` whenever `log |H| ≤ (α + Δ / 8) * m * log |F|` and `(3 / 4) * Δ ≤ min 1 ((β - Δ / 4) + γ) - α`
+(matching `Δ := β + γ - α` verbatim with zero rescaling).
 Zero dead hypotheses and zero pre-filtered `I_good` assumptions. -/
 theorem subcritical_abc_macro_toric_engine_of_basis_rotation
     {Ω F : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -1249,7 +1250,7 @@ theorem subcritical_abc_macro_toric_engine_of_basis_rotation
     (hcell_disj : ∀ x₁ < N, ∀ r₁ : ZMod pT, ∀ x₂ < N, ∀ r₂ : ZMod pT,
       (x₁, r₁) ≠ (x₂, r₂) → Disjoint (cell x₁ r₁) (cell x₂ r₂))
     {α β γ Δ ηCell εBd εCov τBad εF Ev εRot : ℝ}
-    (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hgap : Δ ≤ min 1 ((β - Δ / 4) + γ) - α)
+    (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hgap : (3 / 4) * Δ ≤ min 1 ((β - Δ / 4) + γ) - α)
     (hβ' : Δ / 32 < β - Δ / 4) (hβ_le1 : β ≤ 1) (hγ : Δ / 32 < γ)
     (hη0 : 0 ≤ ηCell) (hεBd0 : 0 ≤ εBd) (hεCov0 : 0 ≤ εCov)
     (hεF0 : 0 ≤ εF) (hεRot : 0 ≤ εRot)
@@ -2771,6 +2772,254 @@ theorem subcritical_abc_subspace_avoiding_engine_of_madiman
         ((m : ℝ) * Real.log (Fintype.card F : ℝ))) :=
     mul_le_mul_of_nonneg_right hjStar_r hcoeff_nn
   linarith only [hH_log, hmul]
+
+/-- Helper transferring uniform quotient-entropy bounds `H[π_H(c * Y)] ≤ ε' * m * log |F|` on `C'`
+to `f`-tuple basis-rotation entropy sums `∑ k : Fin f, H[π_H(t^j * u_k * Y)] ≤ 2 * f * ε' * m * log |F|`
+for every `j ∈ J` whose `f` spanning differences `c₁ k - c₂ k = t^j * u_k` lie in `C'`. -/
+private lemma jfull_rot_entropy_le_of_quotient_entropy
+    {Ω F : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {p f m : ℕ} [Field F] [Fintype F] [CharP F p] [Algebra (ZMod p) F]
+    [MeasurableSpace F] [DiscreteMeasurableSpace F]
+    (H : AddSubgroup (TruncPoly F m))
+    {Y : Ω → TruncPoly F m} (hY : Measurable Y)
+    {C' : Finset (TruncPoly F m)} {J : Finset ℕ} {ε' : ℝ}
+    (hH_ent : ∀ c ∈ C',
+      H[(QuotientAddGroup.mk' H) ∘ (fun y => c * y) ∘ Y ; μ] ≤
+        ε' * (m : ℝ) * Real.log (Fintype.card F : ℝ))
+    (hJ_full : ∀ j ∈ J, ∀ hj : j < m,
+      ∃ (c₁ c₂ : Fin f → TruncPoly F m) (u : Fin f → (TruncPoly F m)ˣ),
+        (∀ k : Fin f, c₁ k ∈ C' ∧ c₂ k ∈ C' ∧ c₁ k - c₂ k = tPow j * (u k).val) ∧
+        Submodule.span (ZMod p)
+          (Set.range (fun k : Fin f => (u k).val.coeff ⟨0, by omega⟩)) = ⊤) :
+    ∀ j ∈ J, ∀ hj : j < m,
+      ∃ u : Fin f → (TruncPoly F m)ˣ,
+        Submodule.span (ZMod p)
+          (Set.range (fun k : Fin f => (u k).val.coeff ⟨0, by omega⟩)) = ⊤ ∧
+        ∑ k : Fin f,
+          H[(QuotientAddGroup.mk' H) ∘ (fun y => tPow j * (u k).val * y) ∘ Y ; μ] ≤
+            (2 * (f : ℝ) * ε') * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+  classical
+  intro j hj hj_lt
+  obtain ⟨c₁, c₂, u, hc_spec, hspan⟩ := hJ_full j hj hj_lt
+  refine ⟨u, hspan, ?_⟩
+  have hterm : ∀ k : Fin f,
+      H[(QuotientAddGroup.mk' H) ∘ (fun y => tPow j * (u k).val * y) ∘ Y ; μ] ≤
+        2 * (ε' * (m : ℝ) * Real.log (Fintype.card F : ℝ)) := by
+    intro k
+    rcases hc_spec k with ⟨hc1, hc2, hdiff⟩
+    let Z₁ : Ω → TruncPoly F m ⧸ H := (QuotientAddGroup.mk' H) ∘ (fun y => c₁ k * y) ∘ Y
+    let Z₂ : Ω → TruncPoly F m ⧸ H := (QuotientAddGroup.mk' H) ∘ (fun y => c₂ k * y) ∘ Y
+    have hZ₁ : Measurable Z₁ := measurable_of_countable _ |>.comp ((measurable_of_countable _).comp hY)
+    have hZ₂ : Measurable Z₂ := measurable_of_countable _ |>.comp ((measurable_of_countable _).comp hY)
+    have hcomp :
+        (QuotientAddGroup.mk' H) ∘ (fun y => tPow j * (u k).val * y) ∘ Y =
+          (fun p : (TruncPoly F m ⧸ H) × (TruncPoly F m ⧸ H) => p.1 - p.2) ∘
+            (fun ω => (Z₁ ω, Z₂ ω)) := by
+      funext ω
+      simp only [Function.comp_apply, Z₁, Z₂, ← hdiff, sub_mul, map_sub]
+    rw [hcomp]
+    have h1 := entropy_comp_le μ (hZ₁.prodMk hZ₂)
+      (fun p : (TruncPoly F m ⧸ H) × (TruncPoly F m ⧸ H) => p.1 - p.2)
+    have h2 := entropy_pair_le_add hZ₁ hZ₂ μ
+    have hc1_ub := hH_ent (c₁ k) hc1
+    have hc2_ub := hH_ent (c₂ k) hc2
+    linarith only [h1, h2, hc1_ub, hc2_ub]
+  calc
+    ∑ k : Fin f, H[(QuotientAddGroup.mk' H) ∘ (fun y => tPow j * (u k).val * y) ∘ Y ; μ]
+      ≤ ∑ _k : Fin f, (2 * (ε' * (m : ℝ) * Real.log (Fintype.card F : ℝ))) :=
+          Finset.sum_le_sum fun k _ => hterm k
+    _ = (f : ℝ) * (2 * (ε' * (m : ℝ) * Real.log (Fintype.card F : ℝ))) := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    _ = (2 * (f : ℝ) * ε') * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by ring
+
+open Classical in
+/-- **End-to-End Wrapper Wiring `madiman_greedy_subgroup_sum` directly to `(U1)` Macro-Toric Engine**:
+Starts directly from independent `X, Y : Ω → TruncPoly F m`, small additive doubling
+`H[X + c * Y] - H[X] ≤ η * 2^(-⌈2 / η⌉) * log |TruncPoly F m|` for all `c ∈ C'`,
+full-residue-spanning differences `J ⊆ J_full(C')`, raw prefix digit entropy `hY_pref`, and
+macro-toric cell covering `hcover`; invokes `madiman_greedy_subgroup_sum`, transfers quotient
+entropies to `f`-tuple basis-rotation bounds (`εRot = 2 * f * (2 * 64 p^3 η + τ)`), and calls
+`subcritical_abc_macro_toric_engine_of_basis_rotation` to derive `False`. -/
+theorem subcritical_abc_macro_toric_engine_of_madiman
+    {Ω F : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {p f m N pT L' : ℕ} [Field F] [Fintype F] [CharP F p] [Algebra (ZMod p) F]
+    [MeasurableSpace F] [DiscreteMeasurableSpace F]
+    (hp : 2 ≤ p) (hF : 1 < Fintype.card F) (hm : 0 < m) (hN : 0 < N)
+    [NeZero pT] (hpT : pT = 1 ∨ pT.Prime)
+    {X Y : Ω → TruncPoly F m} (hX : Measurable X) (hY : Measurable Y)
+    (hind : IndepFun X Y μ)
+    (C' : Finset (TruncPoly F m)) {J E_omit : Finset ℕ} (hJ : J ⊆ Finset.range m)
+    (cell : ℕ → ZMod pT → Finset ℕ)
+    (hcell_sub : ∀ x < N, ∀ r : ZMod pT, cell x r ⊆ Finset.range m)
+    (hcell_disj : ∀ x₁ < N, ∀ r₁ : ZMod pT, ∀ x₂ < N, ∀ r₂ : ZMod pT,
+      (x₁, r₁) ≠ (x₂, r₂) → Disjoint (cell x₁ r₁) (cell x₂ r₂))
+    {α β γ Δ η τ ηCell εBd εCov τBad εF Ev : ℝ}
+    (hη0 : 0 < η) (hτ0 : 0 < τ)
+    (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hgap : (3 / 4) * Δ ≤ min 1 ((β - Δ / 4) + γ) - α)
+    (hβ' : Δ / 32 < β - Δ / 4) (hβ_le1 : β ≤ 1) (hγ : Δ / 32 < γ)
+    (hηCell0 : 0 ≤ ηCell) (hεBd0 : 0 ≤ εBd) (hεCov0 : 0 ≤ εCov) (hεF0 : 0 ≤ εF)
+    (hloss : ηCell + εBd + εCov ≤ Δ / 32)
+    (hN_large : 32 / Δ ≤ (N : ℝ))
+    (hpT_large : (if pT = 1 then (0 : ℝ) else 1 / (pT : ℝ)) ≤ Δ / 64)
+    (hτBad_pos : 0 < τBad)
+    (hτBad : τBad ≤ εCov * ((m : ℝ) / ((N : ℝ) * (pT : ℝ))))
+    (hEu_budget :
+      2 * ηCell + εF +
+        ((2 * (f : ℝ) * (2 * (64 * (p : ℝ) ^ 3) * η + τ)) / (Δ / 4)) * (m : ℝ) / τBad ≤
+        Δ ^ 2 / 1024)
+    (hEv0 : 0 ≤ Ev) (hEv : Ev ≤ Δ ^ 2 / 1024)
+    (hL'_mul : N * L' ≤ m)
+    (hL'_lb : (1 - ηCell) * ((m : ℝ) / (N : ℝ)) ≤ (L' : ℝ))
+    (hcell_cover_prefix : ∀ k : ℕ, 1 ≤ k → k ≤ N →
+      Finset.range (k * L') ⊆ (Finset.range k).biUnion (fun x =>
+        (Finset.univ : Finset (ZMod pT)).biUnion (fun r => cell x r)))
+    (hcell_lb : ∀ x < N, ∀ r : ZMod pT,
+      (1 - ηCell) * ((m : ℝ) / ((N : ℝ) * (pT : ℝ))) ≤ ((cell x r).card : ℝ))
+    (hcell_ub : ∀ x < N, ∀ r : ZMod pT,
+      ((cell x r).card : ℝ) ≤ (1 + ηCell) * ((m : ℝ) / ((N : ℝ) * (pT : ℝ))))
+    (hE_omit : (E_omit.card : ℝ) ≤ εBd * ((m : ℝ) / ((N : ℝ) * (pT : ℝ))))
+    (hX_ub : H[X ; μ] + (Nat.floor (1 / τ) : ℝ) * (1 + 2 * (64 * (p : ℝ) ^ 3)) * η *
+        ((m : ℝ) * Real.log (Fintype.card F : ℝ)) ≤
+      (α + Δ / 8) * (m : ℝ) * Real.log (Fintype.card F : ℝ))
+    (hadd : ∀ c ∈ C',
+      H[X + (fun y => c * y) ∘ Y ; μ] - H[X ; μ] ≤
+        η * (2 : ℝ) ^ (-(Nat.ceil (2 / η) : ℤ)) *
+          Real.log (Nat.card (TruncPoly F m) : ℝ))
+    (hY_pref : ∀ k : ℕ, k ≤ m →
+      (β * (k : ℝ) - εF * (m : ℝ)) * Real.log (Fintype.card F : ℝ) ≤
+        ∑ i ∈ (Finset.univ : Finset (Fin m)).filter (fun i => i.1 < k),
+          LowerTriangularDigitEntropy.digitEntropy Y μ i)
+    (hJ_full : ∀ j ∈ J, ∀ hj : j < m,
+      ∃ (c₁ c₂ : Fin f → TruncPoly F m) (u : Fin f → (TruncPoly F m)ˣ),
+        (∀ k : Fin f, c₁ k ∈ C' ∧ c₂ k ∈ C' ∧ c₁ k - c₂ k = tPow j * (u k).val) ∧
+        Submodule.span (ZMod p)
+          (Set.range (fun k : Fin f => (u k).val.coeff ⟨0, by omega⟩)) = ⊤)
+    (V : ℕ → Finset (ZMod pT))
+    (hpref_v : ∀ k : ℕ, 1 ≤ k → k ≤ N →
+      γ * (k : ℝ) - Ev * (N : ℝ) ≤
+        ∑ y ∈ Finset.range k, (((V y).card : ℝ) / (pT : ℝ)))
+    (hcover : ∀ x < N, ∀ y < N, ∀ Z < N, Z + 1 < N →
+      (x + y = Z ∨ x + y + 1 = Z) →
+      ∀ r : ZMod pT, ∀ s ∈ V y, ∀ i ∈ cell x r,
+        ∀ t ∈ cell (Z + 1) (r + s + 1), ∃ j ∈ J ∪ E_omit, i + j = t) :
+    False := by
+  have htorsion : ∀ x : TruncPoly F m, p • x = 0 := fun x => by
+    ext k
+    change p • x.coeff k = 0
+    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
+  let φ : TruncPoly F m → (TruncPoly F m →+ TruncPoly F m) := AddMonoidHom.mulLeft
+  obtain ⟨H, jStar, _, _, _, _, _, _, _, hjStar, _, hH_log, hH_quot⟩ :=
+    LowerTriangularDigitEntropy.madiman_greedy_subgroup_sum
+      (μ := μ) hp htorsion hX hY hind C' φ hη0 hτ0 hadd
+  have hlogG : Real.log (Nat.card (TruncPoly F m) : ℝ) =
+      (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    rw [Nat.card_eq_fintype_card, TruncPoly.card_truncPoly, Nat.cast_pow, Real.log_pow]
+  have hH_ub : Real.log (Nat.card H : ℝ) ≤
+      (α + Δ / 8) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    rw [hlogG] at hH_log
+    have hjStar_r : (jStar : ℝ) ≤ (Nat.floor (1 / τ) : ℝ) := Nat.cast_le.mpr hjStar
+    have hlogF_nn : 0 ≤ Real.log (Fintype.card F : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
+    have hcoeff_nn : 0 ≤ (1 + 2 * (64 * (p : ℝ) ^ 3)) * η *
+        ((m : ℝ) * Real.log (Fintype.card F : ℝ)) := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hjStar_r hcoeff_nn
+    linarith only [hH_log, hmul, hX_ub]
+  have hH_ent : ∀ c ∈ C',
+      H[(QuotientAddGroup.mk' H) ∘ (fun y => c * y) ∘ Y ; μ] ≤
+        (2 * (64 * (p : ℝ) ^ 3) * η + τ) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    intro c hc
+    have hq := hH_quot c hc
+    rw [hlogG] at hq
+    change H[(QuotientAddGroup.mk' H) ∘ (fun y => c * y) ∘ Y ; μ] ≤ _ at hq
+    have hEq : (2 * (64 * (p : ℝ) ^ 3) * η + τ) * ((m : ℝ) * Real.log (Fintype.card F : ℝ)) =
+        (2 * (64 * (p : ℝ) ^ 3) * η + τ) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by ring
+    linarith only [hq, hEq]
+  have hJ_rot := jfull_rot_entropy_le_of_quotient_entropy H hY hH_ent hJ_full
+  have hεRot_nn : 0 ≤ 2 * (f : ℝ) * (2 * (64 * (p : ℝ) ^ 3) * η + τ) := by positivity
+  exact subcritical_abc_macro_toric_engine_of_basis_rotation hF hm hN hpT H hY hJ cell
+    hcell_sub hcell_disj hΔ hΔ1 hgap hβ' hβ_le1 hγ hηCell0 hεBd0 hεCov0 hεF0 hεRot_nn
+    hloss hN_large hpT_large hτBad_pos hτBad hEu_budget hEv0 hEv hL'_mul hL'_lb
+    hcell_cover_prefix hcell_lb hcell_ub hE_omit hH_ub hY_pref hJ_rot V hpref_v hcover
+
+open Classical in
+/-- **End-to-End Wrapper Wiring `madiman_greedy_subgroup_sum` directly to `(U2)` Fourier-Uniform Engine**:
+Starts directly from independent `X, Y : Ω → TruncPoly F m`, small additive doubling on `C'`,
+full-residue-spanning differences `J ⊆ J_full(C')`, raw Frostman prefix entropy `hY_pref`, and
+1D centered DFT uniformity `hUnif`; invokes `madiman_greedy_subgroup_sum` and
+`subcritical_abc_fourier_uniform_engine_of_basis_rotation` to derive `False`. -/
+theorem subcritical_abc_fourier_uniform_engine_of_madiman
+    {Ω F : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {p f m : ℕ} [Field F] [Fintype F] [CharP F p] [Algebra (ZMod p) F]
+    [MeasurableSpace F] [DiscreteMeasurableSpace F]
+    (hp : 2 ≤ p) (hF : 1 < Fintype.card F) (hm : 0 < m) [NeZero (2 * m)]
+    {X Y : Ω → TruncPoly F m} (hX : Measurable X) (hY : Measurable Y)
+    (hind : IndepFun X Y μ)
+    (C' : Finset (TruncPoly F m)) {J : Finset ℕ} (hJ : J ⊆ Finset.range m)
+    {α β γ M η τ εF : ℝ}
+    (hη0 : 0 < η) (hτ0 : 0 < τ)
+    (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β) (hγ_sub : 0 < γ - εF) (hM0 : 0 ≤ M)
+    (hJ_card : (γ - εF) * (m : ℝ) ≤ (J.card : ℝ))
+    (hX_ub : H[X ; μ] + (Nat.floor (1 / τ) : ℝ) * (1 + 2 * (64 * (p : ℝ) ^ 3)) * η *
+        ((m : ℝ) * Real.log (Fintype.card F : ℝ)) ≤
+      (α + (1 - α) / 4) * (m : ℝ) * Real.log (Fintype.card F : ℝ))
+    (hadd : ∀ c ∈ C',
+      H[X + (fun y => c * y) ∘ Y ; μ] - H[X ; μ] ≤
+        η * (2 : ℝ) ^ (-(Nat.ceil (2 / η) : ℤ)) *
+          Real.log (Nat.card (TruncPoly F m) : ℝ))
+    (hY_pref : ∀ k : ℕ, k ≤ m →
+      (β * (k : ℝ) - εF * (m : ℝ)) * Real.log (Fintype.card F : ℝ) ≤
+        ∑ i ∈ (Finset.univ : Finset (Fin m)).filter (fun i => i.1 < k),
+          LowerTriangularDigitEntropy.digitEntropy Y μ i)
+    (hJ_full : ∀ j ∈ J, ∀ hj : j < m,
+      ∃ (c₁ c₂ : Fin f → TruncPoly F m) (u : Fin f → (TruncPoly F m)ˣ),
+        (∀ k : Fin f, c₁ k ∈ C' ∧ c₂ k ∈ C' ∧ c₁ k - c₂ k = tPow j * (u k).val) ∧
+        Submodule.span (ZMod p)
+          (Set.range (fun k : Fin f => (u k).val.coeff ⟨0, by omega⟩)) = ⊤)
+    (hUnif : ∀ ξ : ZMod (2 * m),
+      ‖dft2m m (fun y =>
+        if y.val < m then
+          (((if y.val ∈ J then (1 : ℝ) else 0) - (J.card : ℝ) / (m : ℝ)) : ℂ)
+        else 0) ξ‖ ≤ M)
+    (hcontra_budget :
+      ((2 * (f : ℝ) * (2 * (64 * (p : ℝ) ^ 3) * η + τ)) / (β / 2)) * (m : ℝ) ^ 2 +
+        M * (m : ℝ) + (3 / 8) * (γ - εF) * (1 - α) * εF * (m : ℝ) ^ 2 <
+        (9 / 64) * (γ - εF) * (β / 2) * (1 - α) ^ 2 * (m : ℝ) ^ 2) :
+    False := by
+  have htorsion : ∀ x : TruncPoly F m, p • x = 0 := fun x => by
+    ext k
+    change p • x.coeff k = 0
+    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
+  let φ : TruncPoly F m → (TruncPoly F m →+ TruncPoly F m) := AddMonoidHom.mulLeft
+  obtain ⟨H, jStar, _, _, _, _, _, _, _, hjStar, _, hH_log, hH_quot⟩ :=
+    LowerTriangularDigitEntropy.madiman_greedy_subgroup_sum
+      (μ := μ) hp htorsion hX hY hind C' φ hη0 hτ0 hadd
+  have hlogG : Real.log (Nat.card (TruncPoly F m) : ℝ) =
+      (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    rw [Nat.card_eq_fintype_card, TruncPoly.card_truncPoly, Nat.cast_pow, Real.log_pow]
+  have hH_ub : Real.log (Nat.card H : ℝ) ≤
+      (α + (1 - α) / 4) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    rw [hlogG] at hH_log
+    have hjStar_r : (jStar : ℝ) ≤ (Nat.floor (1 / τ) : ℝ) := Nat.cast_le.mpr hjStar
+    have hlogF_nn : 0 ≤ Real.log (Fintype.card F : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
+    have hcoeff_nn : 0 ≤ (1 + 2 * (64 * (p : ℝ) ^ 3)) * η *
+        ((m : ℝ) * Real.log (Fintype.card F : ℝ)) := by positivity
+    have hmul := mul_le_mul_of_nonneg_right hjStar_r hcoeff_nn
+    linarith only [hH_log, hmul, hX_ub]
+  have hH_ent : ∀ c ∈ C',
+      H[(QuotientAddGroup.mk' H) ∘ (fun y => c * y) ∘ Y ; μ] ≤
+        (2 * (64 * (p : ℝ) ^ 3) * η + τ) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by
+    intro c hc
+    have hq := hH_quot c hc
+    rw [hlogG] at hq
+    change H[(QuotientAddGroup.mk' H) ∘ (fun y => c * y) ∘ Y ; μ] ≤ _ at hq
+    have hEq : (2 * (64 * (p : ℝ) ^ 3) * η + τ) * ((m : ℝ) * Real.log (Fintype.card F : ℝ)) =
+        (2 * (64 * (p : ℝ) ^ 3) * η + τ) * (m : ℝ) * Real.log (Fintype.card F : ℝ) := by ring
+    linarith only [hq, hEq]
+  have hJ_rot := jfull_rot_entropy_le_of_quotient_entropy H hY hH_ent hJ_full
+  have hεRot_nn : 0 ≤ 2 * (f : ℝ) * (2 * (64 * (p : ℝ) ^ 3) * η + τ) := by positivity
+  exact subcritical_abc_fourier_uniform_engine_of_basis_rotation hF hm H hY hJ
+    hα0 hα1 hβ hγ_sub hM0 hεRot_nn hJ_card hH_ub hY_pref hJ_rot hUnif hcontra_budget
 
 end SubspaceAvoidingEngine
 
